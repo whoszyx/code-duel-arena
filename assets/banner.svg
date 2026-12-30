@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10141f"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb020"/>
+      <stop offset="1" stop-color="#ff7847"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <circle cx="1120" cy="30" r="260" fill="#ffb020" opacity="0.10"/>
+  <circle cx="90" cy="400" r="220" fill="#2ee6a8" opacity="0.08"/>
+  <text x="640" y="150" text-anchor="middle" font-family="Segoe UI, Inter, sans-serif" font-size="30" font-weight="700" letter-spacing="8" fill="#8b94ad">⚔️ 1V1 CODING BATTLES</text>
+  <text x="640" y="238" text-anchor="middle" font-family="Segoe UI, Inter, sans-serif" font-size="92" font-weight="900" letter-spacing="2" fill="#e8ecf6">CODE DUEL <tspan fill="url(#accent)">ARENA</tspan></text>
+  <text x="640" y="305" text-anchor="middle" font-family="Segoe UI, Inter, sans-serif" font-size="27" fill="#8b94ad">Same problem. Two developers. First correct solution wins.</text>
+  <g font-family="Consolas, monospace" font-size="19" font-weight="700">
+    <rect x="360" y="338" width="250" height="42" rx="21" fill="#151a28" stroke="#262f47"/>
+    <text x="485" y="366" text-anchor="middle" fill="#2ee6a8">you ▓▓▓▓▓░░ 5/7</text>
+    <rect x="670" y="338" width="250" height="42" rx="21" fill="#151a28" stroke="#262f47"/>
+    <text x="795" y="366" text-anchor="middle" fill="#ff5c7a">rival ▓▓▓░░░ 3/7</text>
+  </g>
+</svg>

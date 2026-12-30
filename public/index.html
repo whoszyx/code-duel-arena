@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Duel Arena — 1v1 Coding Battles</title>
+  <meta name="description" content="Race another developer head-to-head on the same coding problem. First to pass every test wins." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brand-home" title="Back to lobby">
+      <span class="brand-mark">⚔️</span>
+      <span class="brand-name">CODE DUEL <em>ARENA</em></span>
+    </div>
+    <div class="topbar-right">
+      <span id="connection-status" class="conn conn-connecting">● connecting</span>
+      <div id="player-chip" class="player-chip hidden">
+        <span id="player-chip-name"></span>
+        <span id="player-chip-rating" class="rating-pill"></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================= LOBBY ======================= -->
+    <section id="view-lobby" class="view">
+      <div class="hero">
+        <h1>Same problem.<br />Two developers.<br /><span class="accent">First correct solution wins.</span></h1>
+        <p class="hero-sub">
+          Quick-match into a ranked 1v1 duel, or open a private room and send the code to a friend.
+          Watch your opponent's progress live. Ten minutes on the clock.
+        </p>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="card play-card">
+          <label class="field-label" for="name-input">Display name</label>
+          <input id="name-input" class="text-input" type="text" maxlength="24" placeholder="e.g. zyx" autocomplete="off" />
+
+          <button id="btn-quick" class="btn btn-primary btn-big">⚡ Quick Match <span class="btn-sub">ranked · Elo</span></button>
+          <button id="btn-create" class="btn btn-secondary btn-big">🔒 Create Private Room <span class="btn-sub">unranked · share the code</span></button>
+
+          <div class="join-row">
+            <input id="join-code" class="text-input code-input" type="text" maxlength="6" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" />
+            <button id="btn-join" class="btn btn-secondary">Join Duel</button>
+            <button id="btn-spectate" class="btn btn-ghost">👁 Spectate</button>
+          </div>
+
+          <p id="lobby-error" class="error-text hidden"></p>
+          <p class="fine-print">Guest identity is stored in your browser. No account needed. Private rooms don't affect your rating.</p>
+        </div>
+
+        <div class="card leaderboard-card">
+          <div class="card-head">
+            <h2>🏆 Leaderboard</h2>
+            <button id="btn-refresh-leaderboard" class="btn btn-ghost btn-small">Refresh</button>
+          </div>
+          <ol id="leaderboard-list" class="leaderboard-list">
+            <li class="muted">Loading…</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="how-row">
+        <div class="how-step"><span class="how-num">1</span><h3>Match</h3><p>Quick-match pairs you with the next player in queue, or invite a friend with a room code.</p></div>
+        <div class="how-step"><span class="how-num">2</span><h3>Race</h3><p>Both of you get the same JavaScript problem. Run sample tests, watch their progress bar.</p></div>
+        <div class="how-step"><span class="how-num">3</span><h3>Win</h3><p>First to pass every test takes it. Time out with more tests passed and you still win.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= WAITING ======================= -->
+    <section id="view-waiting" class="view hidden">
+      <div class="card waiting-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 id="waiting-title">Searching for an opponent…</h2>
+        <p id="waiting-sub" class="muted">Hang tight, matchmaking is first-come-first-served.</p>
+        <div id="waiting-code-wrap" class="hidden">
+          <p class="muted">Share this room code with your opponent:</p>
+          <div class="room-code-big" id="waiting-code">------</div>
+          <button id="btn-copy-code" class="btn btn-secondary">📋 Copy code</button>
+        </div>
+        <button id="btn-cancel-wait" class="btn btn-ghost">Cancel</button>
+      </div>
+    </section>
+
+    <!-- ======================= DUEL ======================= -->
+    <section id="view-duel" class="view hidden">
+      <div class="duel-head card">
+        <div class="duel-player you">
+          <div class="duel-player-name"><span id="you-name">You</span> <span id="you-rating" class="rating-pill"></span></div>
+          <div class="progress-track"><div id="you-progress" class="progress-fill you-fill"></div></div>
+          <div id="you-progress-text" class="progress-text">0 / 0 tests</div>
+        </div>
+
+        <div class="duel-center">
+          <div id="duel-timer" class="duel-timer">10:00</div>
+          <div id="duel-status" class="duel-status">Get ready…</div>
+          <div class="duel-meta">
+            <span id="duel-ranked" class="meta-pill"></span>
+            <button id="btn-copy-room" class="meta-pill meta-button" title="Copy room code">Room <strong id="duel-code">------</strong> 📋</button>
+          </div>
+        </div>
+
+        <div class="duel-player opponent">
+          <div class="duel-player-name"><span id="opp-name">Opponent</span> <span id="opp-rating" class="rating-pill"></span></div>
+          <div class="progress-track"><div id="opp-progress" class="progress-fill opp-fill"></div></div>
+          <div id="opp-progress-text" class="progress-text">0 / 0 tests</div>
+        </div>
+      </div>
+
+      <div id="result-banner" class="result-banner hidden">
+        <div>
+          <h2 id="result-title">Victory</h2>
+          <p id="result-detail" class="muted"></p>
+        </div>
+        <div class="result-actions">
+          <button id="btn-rematch" class="btn btn-primary">🔁 Rematch</button>
+          <button id="btn-result-lobby" class="btn btn-secondary">Back to lobby</button>
+        </div>
+      </div>
+
+      <div class="duel-grid">
+        <article class="card problem-card">
+          <div class="problem-head">
+            <h2 id="problem-title">Problem</h2>
+            <span id="problem-difficulty" class="difficulty"></span>
+          </div>
+          <p id="problem-statement" class="problem-statement"></p>
+          <h3>Examples</h3>
+          <div id="problem-examples"></div>
+          <h3>Constraints</h3>
+          <ul id="problem-constraints" class="constraints"></ul>
+        </article>
+
+        <div class="card editor-card">
+          <div class="editor-head">
+            <span class="editor-lang">JavaScript</span>
+            <span id="editor-hint" class="muted">Run = sample tests · Submit = all tests, first full pass wins</span>
+          </div>
+          <div class="editor-wrap">
+            <pre id="line-numbers" aria-hidden="true">1</pre>
+            <textarea id="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor"></textarea>
+          </div>
+          <div class="editor-actions">
+            <button id="btn-run" class="btn btn-secondary">▶ Run samples</button>
+            <button id="btn-submit" class="btn btn-primary">🚀 Submit</button>
+            <span class="spacer"></span>
+            <button id="btn-forfeit" class="btn btn-danger-ghost">🏳 Forfeit</button>
+            <button id="btn-leave-duel" class="btn btn-ghost">Leave</button>
+          </div>
+          <div id="test-results" class="test-results">
+            <p class="muted">Test results will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SPECTATE ======================= -->
+    <section id="view-spectate" class="view hidden">
+      <div class="duel-head card">
+        <div class="duel-player you">
+          <div class="duel-player-name" id="spec-a-name">Player A</div>
+          <div class="progress-track"><div id="spec-a-progress" class="progress-fill you-fill"></div></div>
+          <div id="spec-a-text" class="progress-text">0 / 0 tests</div>
+        </div>
+        <div class="duel-center">
+          <div id="spec-timer" class="duel-timer">--:--</div>
+          <div id="spec-status" class="duel-status">Spectating</div>
+          <div class="duel-meta"><span class="meta-pill">👁 Spectator</span><span class="meta-pill">Room <strong id="spec-code">------</strong></span></div>
+        </div>
+        <div class="duel-player opponent">
+          <div class="duel-player-name" id="spec-b-name">Player B</div>
+          <div class="progress-track"><div id="spec-b-progress" class="progress-fill opp-fill"></div></div>
+          <div id="spec-b-text" class="progress-text">0 / 0 tests</div>
+        </div>
+      </div>
+
+      <div class="card spectate-problem">
+        <div class="problem-head">
+          <h2 id="spec-problem-title">Waiting for the duel to start…</h2>
+          <span id="spec-problem-difficulty" class="difficulty"></span>
+        </div>
+        <p id="spec-problem-statement" class="problem-statement muted">The problem appears here once both players are in.</p>
+      </div>
+
+      <div class="spectate-grid">
+        <div class="card">
+          <h3 id="spec-a-code-title">Player A — last run/submit</h3>
+          <pre id="spec-a-code" class="code-snapshot">No code snapshot yet.</pre>
+        </div>
+        <div class="card">
+          <h3 id="spec-b-code-title">Player B — last run/submit</h3>
+          <pre id="spec-b-code" class="code-snapshot">No code snapshot yet.</pre>
+        </div>
+      </div>
+
+      <button id="btn-leave-spectate" class="btn btn-secondary">← Back to lobby</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Code Duel Arena — open source, MIT. MVP judging runs in your browser (trust-based for friendly duels); a server-side sandboxed judge is on the roadmap.</p>
+  </footer>
+
+  <div id="countdown-overlay" class="countdown-overlay hidden">
+    <div class="countdown-inner">
+      <p id="countdown-vs" class="countdown-vs"></p>
+      <div id="countdown-number" class="countdown-number">3</div>
+      <p class="muted">Same problem. First full pass wins.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
